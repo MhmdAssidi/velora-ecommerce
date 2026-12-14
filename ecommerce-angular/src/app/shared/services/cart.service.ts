@@ -46,6 +46,11 @@ getItems():CartItem[]{
   return this.items;
 }
 
+clearCart():void{
+  this.items=[];
+  this.updateCart();
+}
+
 private updateCart():void{
   this.saveCart();//save in session storage
   this.cartItemSubject.next([...this.items]); ////keep track of changes in products in all components

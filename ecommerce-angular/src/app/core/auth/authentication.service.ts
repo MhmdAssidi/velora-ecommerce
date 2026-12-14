@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
 import { BehaviorSubject, Observable, tap } from 'rxjs';
+import { CartService } from '../../shared/services/cart.service';
 
 @Injectable({
   providedIn: 'root'
@@ -12,10 +13,10 @@ export class AuthenticationService {
   private loggedIn$ = new BehaviorSubject<boolean>(!!localStorage.getItem(this.tokenKey));
   isLoggedIn$ = this.loggedIn$.asObservable();
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient, private cartService: CartService) { }
 
   signin(data: { email: string; phone_number: string; password: string }): Observable<any> {
-  return this.http.post<any>('http://localhost:5001/users/signin', data).pipe(
+  return this.http.post<any>('/users/signin', data).pipe(
     tap(response => {
       console.log('Signin response:', response);
 
@@ -36,6 +37,8 @@ isLoggedIn(): boolean {
 logout(): void {
   localStorage.removeItem('access_token');
   localStorage.removeItem('user');
+  localStorage.removeItem('checkoutInfo'); // last order (contains card details)
+  this.cartService.clearCart();            // empties the cart in memory and in sessionStorage
   this.loggedIn$.next(false);
 }
 signup(data: {
@@ -45,7 +48,7 @@ signup(data: {
   phone_number: string;
   password: string;
 }): Observable<any> {
-  return this.http.post<any>('http://localhost:5001/users/signup', data).pipe(
+  return this.http.post<any>('/users/signup', data).pipe(
     tap(response => {
       console.log('Signup response:', response);
       if (response.token) { //save the returned token to localStorage

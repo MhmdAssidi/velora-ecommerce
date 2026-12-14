@@ -83,7 +83,11 @@ export class SignupComponent {
       },
       error: (error) => {
         console.error('Signup failed:', error);
-        alert(error.error?.message || 'Signup failed');
+        const reason = error.error?.error || error.error?.message
+          || (error.status === 0
+            ? 'Cannot reach the server. Make sure the backend is running (cd server && node app.js).'
+            : `Server responded with ${error.status} ${error.statusText}`);
+        alert('Signup failed: ' + reason);
       }
     });
   }
