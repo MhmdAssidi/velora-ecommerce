@@ -63,7 +63,11 @@ onSubmit(): void {
       },
       error: (error) => {
         console.error('Signin failed:', error);
-        alert(error.error?.message || 'Signin failed');
+        const reason = error.error?.message
+          || (error.status === 0
+            ? 'Cannot reach the server. Make sure the backend is running (cd server && node app.js).'
+            : `Server responded with ${error.status} ${error.statusText}`);
+        alert('Signin failed: ' + reason);
       }
     });
   }

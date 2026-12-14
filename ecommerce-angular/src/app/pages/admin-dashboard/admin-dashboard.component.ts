@@ -3,6 +3,8 @@ import { AgGridAngular } from 'ag-grid-angular';
 import type { ColDef, ICellRendererParams } from 'ag-grid-community'; 
 import { CommonModule } from '@angular/common';
 import { Chart, ChartModule } from 'angular-highcharts';
+import { Router } from '@angular/router';
+import { AuthenticationService } from '../../core/auth/authentication.service';
 imports: [AgGridAngular, CommonModule, ChartModule]
 
 @Component({
@@ -134,7 +136,7 @@ barGraph = new Chart({
     enabled:false
   }
 });
-  constructor(){}
+  constructor(private authService: AuthenticationService, private router: Router){}
   stats=[
 {icon:'<i class="bi bi-currency-dollar custom-color"></i>',price:'$12,480',title:'total Balance',prcntg:'0.43%'},
 {icon:'<i class="bi bi-cart2"></i>',price:'$2,572',title:'total Sales',prcntg:'4.35%'},
@@ -205,6 +207,9 @@ barGraph = new Chart({
     }
   }
 
-  logout() {}
+  logout() {
+    this.authService.logout();
+    this.router.navigate(['/signin']);
+  }
 
 }
